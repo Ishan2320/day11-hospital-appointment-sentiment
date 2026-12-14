@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit and edge-case tests
+        env:
+          PYTHONPATH: .
+        run: pytest -v
+
+      - name: Run static security check
+        run: bandit -r src -ll
+
+      - name: Run one-command production check
+        env:
+          PYTHONPATH: .
+        run: python -m src.cli --text "Thank you, the morning cardiology slot works great for me."
